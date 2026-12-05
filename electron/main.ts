@@ -15,6 +15,7 @@ let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let minimizeToTray = false;
 let isQuitting = false;
+let savedNormalBounds: Electron.Rectangle | null = null;
 let trayData = { battery: { left: null, right: null, case: null, inCaseL: false, inCaseR: false }, ancMode: 0, inEarL: false, inEarR: false };
 let pythonDaemon: any = null;
 
@@ -24,11 +25,13 @@ app.commandLine.appendSwitch('enable-experimental-web-platform-features', 'true'
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1250,
-    height: 950,
+    width: 1200,
+    height: 920,
+    minWidth: 900,
+    minHeight: 700,
     useContentSize: true,
     titleBarStyle: 'hiddenInset',
-    backgroundColor: '#0F0F11',
+    backgroundColor: '#000000',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.mjs'),
@@ -74,6 +77,37 @@ app.whenReady().then(() => {
     minimizeToTray = enabled;
   });
 
+  ipcMain.on('set-widget-mode', (_event, enabled: boolean, pinned = true) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (enabled) {
+      savedNormalBounds = mainWindow.getBounds();
+      mainWindow.setMinimumSize(380, 190);
+      mainWindow.setResizable(false);
+      if (process.platform === 'win32') {
+        mainWindow.webContents.setZoomLevel(0);
+      }
+      mainWindow.setContentSize(468, 240);
+      mainWindow.setAlwaysOnTop(pinned, 'floating');
+    } else {
+      mainWindow.setAlwaysOnTop(false);
+      mainWindow.setResizable(true);
+      mainWindow.setMinimumSize(900, 700);
+      if (process.platform === 'win32') {
+        mainWindow.webContents.setZoomLevel(-1);
+      }
+      if (savedNormalBounds) {
+        mainWindow.setBounds(savedNormalBounds);
+      } else {
+        mainWindow.setContentSize(1280, 820);
+      }
+    }
+  });
+
+  ipcMain.on('set-always-on-top', (_event, enabled: boolean) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.setAlwaysOnTop(enabled, 'floating');
+  });
+
   ipcMain.on('update-tray-tooltip', (event, text) => {
     if (tray) tray.setToolTip(text);
   });
@@ -104,7 +138,7 @@ app.whenReady().then(() => {
       { label: 'Transparency', type: 'radio', checked: ancMode === 2, click: () => sendMotoCommand({ op: 'anc', mode: 2 }) },
       { label: 'Off', type: 'radio', checked: ancMode === 0, click: () => sendMotoCommand({ op: 'anc', mode: 0 }) },
       { type: 'separator' },
-      { label: 'Open MotoBudsController', click: () => mainWindow?.show() },
+      { label: 'Open Moto Buds', click: () => mainWindow?.show() },
       { label: 'Quit', click: () => { isQuitting = true; app.quit(); } }
     ]);
     tray.setContextMenu(contextMenu);

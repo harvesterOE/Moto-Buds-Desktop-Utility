@@ -4,6 +4,7 @@ export interface DeviceState {
   connected: boolean;
   modelId: string | null;
   name: string | null;
+  customName: string;
   features: number[];
   battery: {
     left: number | null;
@@ -36,9 +37,12 @@ export interface DeviceState {
   currentView: 'main' | 'sound' | 'gestures' | 'more' | 'fit-test' | 'ring-earbuds' | 'equalizer';
   reconnectStatus: 'idle' | 'dropping' | 'reconnecting' | 'success';
   minimizeToTray: boolean;
+  widgetMode: boolean;
+  widgetPinned: boolean;
   
   // Actions
   setDevice: (data: any) => void;
+  setCustomName: (customName: string) => void;
   setConnected: (status: boolean) => void;
   disconnect: () => void;
   updateStateFromPdu: (pdu: any) => void;
@@ -54,12 +58,15 @@ export interface DeviceState {
   setCurrentView: (view: 'main' | 'sound' | 'gestures' | 'more' | 'fit-test' | 'ring-earbuds' | 'equalizer') => void;
   setReconnectStatus: (status: 'idle' | 'dropping' | 'reconnecting' | 'success') => void;
   setMinimizeToTray: (enabled: boolean) => void;
+  setWidgetMode: (enabled: boolean) => void;
+  setWidgetPinned: (pinned: boolean) => void;
 }
 
 export const useDeviceStore = create<DeviceState>((set, get) => ({
   connected: false,
   modelId: null,
   name: null,
+  customName: localStorage.getItem('customDeviceName') || '',
   features: [],
   battery: { left: null, right: null, case: null, chargingL: false, chargingR: false, chargingCase: false, inCaseL: false, inCaseR: false },
   ancMode: 0,
@@ -81,9 +88,16 @@ export const useDeviceStore = create<DeviceState>((set, get) => ({
   currentView: 'main',
   reconnectStatus: 'idle',
   minimizeToTray: localStorage.getItem('minimizeToTray') === 'true',
+  widgetMode: false,
+  widgetPinned: true,
 
   setCurrentView: (view) => set({ currentView: view }),
   setReconnectStatus: (status) => set({ reconnectStatus: status }),
+  setCustomName: (customName) => {
+    const trimmed = customName.trim();
+    localStorage.setItem('customDeviceName', trimmed);
+    set({ customName: trimmed });
+  },
 
   setDevice: (data) => set({
     modelId: data.modelId,
@@ -94,12 +108,18 @@ export const useDeviceStore = create<DeviceState>((set, get) => ({
 
   setConnected: (status) => set({ connected: status }),
 
-  disconnect: () => set({
-    connected: false,
-    modelId: null,
-    name: null,
-    features: [],
-  }),
+  disconnect: () => {
+    if (get().widgetMode && (window as any).api && (window as any).api.setWidgetMode) {
+      (window as any).api.setWidgetMode(false);
+    }
+    set({
+      connected: false,
+      modelId: null,
+      name: null,
+      features: [],
+      widgetMode: false,
+    });
+  },
 
   updateStateFromPdu: (pdu) => set(() => {
     switch (pdu.opcode) {
@@ -286,6 +306,21 @@ export const useDeviceStore = create<DeviceState>((set, get) => ({
     set({ minimizeToTray: enabled });
     if ((window as any).api && (window as any).api.setMinimizeToTray) {
       (window as any).api.setMinimizeToTray(enabled);
+    }
+  },
+
+  setWidgetMode: (enabled) => {
+    const pinned = get().widgetPinned;
+    set({ widgetMode: enabled });
+    if ((window as any).api && (window as any).api.setWidgetMode) {
+      (window as any).api.setWidgetMode(enabled, pinned);
+    }
+  },
+
+  setWidgetPinned: (pinned) => {
+    set({ widgetPinned: pinned });
+    if ((window as any).api && (window as any).api.setAlwaysOnTop) {
+      (window as any).api.setAlwaysOnTop(pinned);
     }
   },
 }));

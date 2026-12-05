@@ -23,4 +23,8 @@ contextBridge.exposeInMainWorld('api', {
   setMinimizeToTray: (enabled: boolean) => ipcRenderer.send('set-minimize-to-tray', enabled),
   updateTrayTooltip: (text: string) => ipcRenderer.send('update-tray-tooltip', text),
   updateTrayMenu: (data: any) => ipcRenderer.send('update-tray-menu', data),
+
+  // Compact Widget Window Integration
+  setWidgetMode: (enabled: boolean, pinned?: boolean) => ipcRenderer.send('set-widget-mode', enabled, pinned),
+  setAlwaysOnTop: (enabled: boolean) => ipcRenderer.send('set-always-on-top', enabled),
 });

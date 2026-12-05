@@ -1,17 +1,28 @@
 import { useDeviceStore } from '../store/useDeviceStore';
-import { Play, Loader2, AlertCircle } from 'lucide-react';
+import { Play, Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import leftBud from '../assets/left_bud.png';
 import rightBud from '../assets/right_bud.png';
 import './FitTest.css';
 
 export const FitTest = () => {
-  const { physicallyInEarL, physicallyInEarR, fitTestRunning, fitTestResultL, fitTestResultR } = useDeviceStore();
+  const {
+    physicallyInEarL,
+    physicallyInEarR,
+    fitTestRunning,
+    fitTestResultL,
+    fitTestResultR,
+    setCurrentView,
+  } = useDeviceStore();
 
   const startTest = async () => {
     if (!physicallyInEarL || !physicallyInEarR) return;
-    
-    useDeviceStore.setState({ fitTestRunning: true, fitTestResultL: null, fitTestResultR: null });
+
+    useDeviceStore.setState({
+      fitTestRunning: true,
+      fitTestResultL: null,
+      fitTestResultR: null,
+    });
 
     if (window.api && window.api.motoCommand) {
       await window.api.motoCommand({ op: 'fit', enabled: 1 });
@@ -27,25 +38,39 @@ export const FitTest = () => {
   const leftPass = fitTestResultL === 1;
   const rightPass = fitTestResultR === 1;
 
-  /* Contextual advice text */
   const getAdviceText = () => {
-    if (bothPass) return 'Your earbuds are providing an optimal seal for the best audio experience.';
-    if (!leftPass && !rightPass) return 'Adjust both earbuds or try a different ear tip size for a better seal.';
-    if (!leftPass) return 'Adjust the left earbud or try another ear tip size.';
+    if (bothPass)
+      return 'Your earbuds are providing an optimal seal for the best audio experience.';
+    if (!leftPass && !rightPass)
+      return 'Adjust both earbuds or try a different ear tip size for a better seal.';
+    if (!leftPass)
+      return 'Adjust the left earbud or try another ear tip size.';
     return 'Adjust the right earbud or try another ear tip size.';
   };
 
   return (
-    <motion.div 
+    <motion.div
       className="right-content ft-container"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.25 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.22 }}
     >
       <div className="page-header">
-        <h1 className="page-title">Fit test</h1>
-        <p className="page-subtitle">Ensure excellent audio quality and noise control by making sure your Moto Buds fit properly</p>
+        <div className="page-header-row">
+          <button
+            className="back-btn"
+            onClick={() => setCurrentView('more')}
+            title="Back to More"
+          >
+            <ArrowLeft size={17} />
+          </button>
+          <h1 className="page-title">Fit test</h1>
+        </div>
+        <p className="page-subtitle">
+          Ensure excellent audio quality and noise control by verifying your
+          earbud seal
+        </p>
       </div>
 
       <div className="fit-test-content-area">
@@ -55,46 +80,53 @@ export const FitTest = () => {
             <motion.div
               key="results"
               className="ft-results-view"
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
-              {/* Floating Earbuds */}
               <div className="ft-buds-display">
-                {/* Left Bud */}
                 <div className="ft-bud-wrapper">
-                  <motion.img 
-                    src={leftBud} 
-                    alt="Left earbud" 
+                  <motion.img
+                    src={leftBud}
+                    alt="Left earbud"
                     className="ft-bud-image ft-left-bud-image"
                     animate={{ y: [-5, 5, -5] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    transition={{
+                      duration: 4,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
                   />
-                  <div className={`ft-ellipse ft-ellipse-left ${leftPass ? 'pass' : 'fail'}`}>
+                  <div
+                    className={`ft-ellipse ft-ellipse-left ${leftPass ? 'pass' : 'fail'}`}
+                  >
                     <div className="ft-ellipse-badge">L</div>
                   </div>
                 </div>
 
-                {/* Right Bud */}
                 <div className="ft-bud-wrapper">
-                  <motion.img 
-                    src={rightBud} 
-                    alt="Right earbud" 
+                  <motion.img
+                    src={rightBud}
+                    alt="Right earbud"
                     className="ft-bud-image ft-right-bud-image"
                     animate={{ y: [5, -5, 5] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    transition={{
+                      duration: 4,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
                   />
-                  <div className={`ft-ellipse ft-ellipse-right ${rightPass ? 'pass' : 'fail'}`}>
+                  <div
+                    className={`ft-ellipse ft-ellipse-right ${rightPass ? 'pass' : 'fail'}`}
+                  >
                     <div className="ft-ellipse-badge">R</div>
                   </div>
                 </div>
               </div>
 
-              {/* Advice Text */}
               <p className="ft-advice-text">{getAdviceText()}</p>
 
-              {/* Actions */}
               <div className="ft-action-buttons">
                 <button
                   className="ft-btn-primary"
@@ -103,10 +135,7 @@ export const FitTest = () => {
                 >
                   Try again
                 </button>
-                <button
-                  className="ft-btn-secondary"
-                  onClick={dismissResults}
-                >
+                <button className="ft-btn-secondary" onClick={dismissResults}>
                   Done
                 </button>
               </div>
@@ -118,12 +147,14 @@ export const FitTest = () => {
             <motion.div
               key="testing"
               className="ft-center-view"
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.25 }}
             >
-              <Loader2 size={48} className="spinner ft-icon" />
+              <div className="ft-icon-circle">
+                <Loader2 size={32} className="spinner ft-icon" />
+              </div>
               <div className="ft-text-block">
                 <h3>Testing seal…</h3>
                 <p>Remain quiet and keep still while the test completes.</p>
@@ -136,30 +167,37 @@ export const FitTest = () => {
             <motion.div
               key="start"
               className="ft-center-view"
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.25 }}
             >
-              <Play size={48} className="ft-icon" />
+              <div className="ft-icon-circle">
+                <Play size={28} className="ft-icon" style={{ marginLeft: 3 }} />
+              </div>
               <div className="ft-text-block">
                 <h3>Test your earbud fit</h3>
-                <p>A good seal improves noise cancellation and audio quality significantly.</p>
+                <p>
+                  A good seal improves active noise cancellation and bass
+                  response significantly.
+                </p>
               </div>
 
               {(!physicallyInEarL || !physicallyInEarR) && (
                 <div className="fit-test-warning">
-                  <AlertCircle size={16} />
+                  <AlertCircle size={15} />
                   <span>Insert both earbuds to start the test</span>
                 </div>
               )}
 
-              <button 
+              <button
                 className="ft-btn-primary"
                 onClick={startTest}
-                disabled={fitTestRunning || !physicallyInEarL || !physicallyInEarR}
+                disabled={
+                  fitTestRunning || !physicallyInEarL || !physicallyInEarR
+                }
               >
-                Start Test
+                Start test
               </button>
             </motion.div>
           )}

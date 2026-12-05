@@ -1,10 +1,26 @@
 import { useDeviceStore } from '../store/useDeviceStore';
-import { Ear, Headphones, BellRing, ChevronRight } from 'lucide-react';
+import {
+  Ear,
+  Headphones,
+  BellRing,
+  ChevronRight,
+  PanelBottom,
+  PictureInPicture2,
+  Radio,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 
 export const MoreMenu = () => {
-  const { modelId, inEarFeatureEnabled, setInEarFeature, setCurrentView, minimizeToTray, setMinimizeToTray } = useDeviceStore();
+  const {
+    modelId,
+    inEarFeatureEnabled,
+    setInEarFeature,
+    setCurrentView,
+    minimizeToTray,
+    setMinimizeToTray,
+    setWidgetMode,
+  } = useDeviceStore();
   const [showTrayPrompt, setShowTrayPrompt] = useState(false);
 
   const handleTrayToggle = () => {
@@ -20,125 +36,198 @@ export const MoreMenu = () => {
   };
 
   return (
-    <motion.div 
+    <motion.div
       className="right-content"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.25 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.22 }}
     >
       <div className="page-header">
         <h1 className="page-title">More</h1>
-        <p className="page-subtitle">Device preferences and diagnostics</p>
+        <p className="page-subtitle">Device preferences, tools, and diagnostics</p>
       </div>
 
-      <div className="settings-group">
-        {/* In-Ear Detection */}
-        <div className="setting-row">
-          <div className="setting-info">
-            <div className={`setting-icon ${inEarFeatureEnabled ? 'accent' : ''}`}>
-              <Ear size={18} />
+      <div className="widescreen-grid">
+        {/* Column 1: Behavior & Desktop Controls */}
+        <div className="widescreen-col">
+          <span className="section-kicker">Preferences</span>
+          <div className="settings-group">
+            <div className="setting-row">
+              <div className="setting-info">
+                <div
+                  className={`setting-icon ${inEarFeatureEnabled ? 'accent' : ''}`}
+                >
+                  <Ear size={18} />
+                </div>
+                <div className="setting-text">
+                  <span className="setting-title">In-Ear Detection</span>
+                  <span className="setting-desc">
+                    Auto-pause audio when earbuds are removed
+                  </span>
+                </div>
+              </div>
+              <button
+                className={`toggle ${inEarFeatureEnabled ? 'on' : 'off'}`}
+                onClick={() => setInEarFeature(!inEarFeatureEnabled)}
+                aria-label="Toggle In-Ear Detection"
+              >
+                <div className="toggle-thumb" />
+              </button>
             </div>
-            <div className="setting-text">
-              <span className="setting-title">In-Ear Detection</span>
-              <span className="setting-desc">Auto-pause when earbuds are removed</span>
+
+            <div className="setting-row-wrap">
+              <div className="setting-row">
+                <div className="setting-info">
+                  <div className={`setting-icon ${minimizeToTray ? 'accent' : ''}`}>
+                    <PanelBottom size={18} />
+                  </div>
+                  <div className="setting-text">
+                    <span className="setting-title">Minimize to System Tray</span>
+                    <span className="setting-desc">
+                      Keep running in background when closed
+                    </span>
+                  </div>
+                </div>
+                <button
+                  className={`toggle ${minimizeToTray ? 'on' : 'off'}`}
+                  onClick={handleTrayToggle}
+                  aria-label="Toggle Minimize to System Tray"
+                >
+                  <div className="toggle-thumb" />
+                </button>
+              </div>
+
+              {showTrayPrompt && (
+                <motion.div
+                  className="inline-tip-card"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                >
+                  <div className="inline-tip-title">Pin Moto Buds</div>
+                  <p className="inline-tip-body">
+                    Pin the Moto Buds icon in your Windows taskbar overflow menu
+                    so you can always reach quick noise control and battery
+                    status.
+                  </p>
+                  <div className="inline-tip-actions">
+                    <button
+                      className="dialog-btn dialog-btn-secondary"
+                      onClick={() => setShowTrayPrompt(false)}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="dialog-btn dialog-btn-primary"
+                      onClick={() => {
+                        localStorage.setItem('hideTrayPrompt', 'true');
+                        setShowTrayPrompt(false);
+                      }}
+                    >
+                      Don&apos;t remind me
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </div>
+
+            <div
+              className="setting-row interactive"
+              onClick={() => setWidgetMode(true)}
+            >
+              <div className="setting-info">
+                <div className="setting-icon">
+                  <PictureInPicture2 size={18} />
+                </div>
+                <div className="setting-text">
+                  <span className="setting-title">Compact Widget</span>
+                  <span className="setting-desc">
+                    Switch to a compact floating desktop controller
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={18} color="var(--text-3)" />
             </div>
           </div>
-          <button className={`toggle ${inEarFeatureEnabled ? 'on' : 'off'}`} onClick={() => setInEarFeature(!inEarFeatureEnabled)}>
-            <div className="toggle-thumb" />
-          </button>
         </div>
 
-        {/* Minimize to Tray */}
-        <div className="setting-row">
-          <div className="setting-info">
-            <div className={`setting-icon ${minimizeToTray ? 'accent' : ''}`}>
-              <Ear size={18} />
+        {/* Column 2: Diagnostics & Utilities */}
+        <div className="widescreen-col">
+          <span className="section-kicker">Tools & diagnostics</span>
+          <div className="settings-group">
+            <div
+              className="setting-row interactive"
+              onClick={() => setCurrentView('fit-test')}
+            >
+              <div className="setting-info">
+                <div className="setting-icon">
+                  <Headphones size={18} />
+                </div>
+                <div className="setting-text">
+                  <span className="setting-title">Fit Test</span>
+                  <span className="setting-desc">
+                    Check ear tip seal for optimal noise cancellation
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={18} color="var(--text-3)" />
             </div>
-            <div className="setting-text">
-              <span className="setting-title">Minimize to System Tray</span>
-              <span className="setting-desc">Keep running in background when closed</span>
+
+            <div
+              className="setting-row interactive"
+              onClick={() => setCurrentView('ring-earbuds')}
+            >
+              <div className="setting-info">
+                <div className="setting-icon">
+                  <BellRing size={18} />
+                </div>
+                <div className="setting-text">
+                  <span className="setting-title">Find My Device</span>
+                  <span className="setting-desc">Ring misplaced earbuds</span>
+                </div>
+              </div>
+              <ChevronRight size={18} color="var(--text-3)" />
             </div>
+
+            {modelId === 'XT2441-1' && (
+              <div className="setting-row">
+                <div className="setting-info">
+                  <div className="setting-icon">
+                    <Radio size={18} />
+                  </div>
+                  <div className="setting-text">
+                    <span className="setting-title">Spatial Audio</span>
+                    <span className="setting-desc">
+                      Available on Moto Buds+ only
+                    </span>
+                  </div>
+                </div>
+                <span className="setting-pill-note">Sound by Bose</span>
+              </div>
+            )}
           </div>
-          <button className={`toggle ${minimizeToTray ? 'on' : 'off'}`} onClick={handleTrayToggle}>
-            <div className="toggle-thumb" />
-          </button>
         </div>
+      </div>
 
-        {showTrayPrompt && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0 }} 
-            animate={{ opacity: 1, height: 'auto' }} 
-            style={{ background: 'var(--surface-3)', borderRadius: '12px', padding: '16px', marginTop: '-12px', marginBottom: '16px', overflow: 'hidden' }}
+      <div className="more-footer">
+        <p>
+          Originally by{' '}
+          <a
+            href="https://github.com/ThisWasAryan"
+            target="_blank"
+            rel="noreferrer"
           >
-            <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', color: 'var(--text-1)' }}>Pin Moto Buds</h4>
-            <p style={{ margin: '0 0 16px 0', fontSize: '13px', color: 'var(--text-2)', lineHeight: '1.4' }}>
-              If you haven't already, pin the Moto Buds icon in your taskbar overflow menu so you can always see it.
-            </p>
-            <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-              <button 
-                onClick={() => setShowTrayPrompt(false)} 
-                style={{ background: 'transparent', border: '1px solid var(--border)', padding: '6px 12px', borderRadius: '6px', color: 'var(--text-1)', cursor: 'pointer', fontSize: '12px' }}
-              >
-                Close
-              </button>
-              <button 
-                onClick={() => { localStorage.setItem('hideTrayPrompt', 'true'); setShowTrayPrompt(false); }} 
-                style={{ background: 'var(--accent)', border: 'none', padding: '6px 12px', borderRadius: '6px', color: '#000', cursor: 'pointer', fontSize: '12px', fontWeight: 500 }}
-              >
-                Don't remind me again
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Fit Test */}
-        <div className="setting-row" onClick={() => setCurrentView('fit-test')} style={{ cursor: 'pointer' }}>
-          <div className="setting-info">
-            <div className="setting-icon">
-              <Headphones size={18} />
-            </div>
-            <div className="setting-text">
-              <span className="setting-title">Fit Test</span>
-              <span className="setting-desc">Test the earbud seal for optimal audio</span>
-            </div>
-          </div>
-          <ChevronRight size={20} color="var(--text-3)" />
-        </div>
-
-        {/* Find My Device */}
-        <div className="setting-row" onClick={() => setCurrentView('ring-earbuds')} style={{ cursor: 'pointer' }}>
-          <div className="setting-info">
-            <div className="setting-icon">
-              <BellRing size={18} />
-            </div>
-            <div className="setting-text">
-              <span className="setting-title">Find My Device</span>
-              <span className="setting-desc">Ring lost earbuds</span>
-            </div>
-          </div>
-          <ChevronRight size={20} color="var(--text-3)" />
-        </div>
-
-        {/* Spatial Audio — only for Moto Buds+ */}
-        {modelId === 'XT2441-1' && (
-          <div className="setting-row">
-            <div className="setting-info">
-              <div className="setting-icon">
-                <Headphones size={18} />
-              </div>
-              <div className="setting-text">
-                <span className="setting-title">Spatial Audio</span>
-                <span className="setting-desc">Available on Moto Buds+ only</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div style={{ marginTop: 'auto', paddingTop: '24px', textAlign: 'center', fontSize: '13px', color: 'var(--text-3)' }}>
-        <p style={{ margin: '0 0 6px 0' }}>Made with ❤️ by <a href="https://github.com/ThisWasAryan" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>ThisWasAryan</a></p>
-        <a href="https://github.com/harvesterOE/Moto-Buds-Desktop-Utility" target="_blank" rel="noreferrer" style={{ color: 'var(--text-3)', textDecoration: 'underline' }}>View Repository</a>
+            ThisWasAryan
+          </a>{' '}
+          · Windows fork by{' '}
+          <a
+            href="https://github.com/harvesterOE/Moto-Buds-Desktop-Utility"
+            target="_blank"
+            rel="noreferrer"
+          >
+            harvesterOE
+          </a>
+        </p>
       </div>
     </motion.div>
   );
