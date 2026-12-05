@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Maximize2, Pin, PinOff, Zap } from 'lucide-react';
+import { Maximize2, Pin, PinOff, X, Zap } from 'lucide-react';
 import { useDeviceStore } from '../store/useDeviceStore';
 import budsInCase from '../assets/buds_in_case.png';
 import {
@@ -105,6 +105,14 @@ export const WidgetView = () => {
             aria-label="Expand full window"
           >
             <Maximize2 size={13} />
+          </button>
+          <button
+            className="widget-ghost-btn close"
+            onClick={() => window.api?.windowClose?.()}
+            title="Close"
+            aria-label="Close"
+          >
+            <X size={13} />
           </button>
         </div>
       </div>

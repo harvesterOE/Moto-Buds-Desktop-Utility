@@ -125,6 +125,59 @@ img {
 }
 
 /* ═══════════════════════════════════════════
+   EMBEDDED FRAMELESS WINDOW CONTROLS
+   No OS titlebar — subtle drag strip + floating pill controls
+   ═══════════════════════════════════════════ */
+.window-drag-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  -webkit-app-region: drag;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.window-controls {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+  -webkit-app-region: no-drag;
+}
+
+.win-ctrl-btn {
+  width: 30px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.56);
+  transition: all var(--duration-fast) var(--ease-out);
+  -webkit-app-region: no-drag;
+}
+
+.win-ctrl-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.win-ctrl-btn.close:hover {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.28);
+}
+
+/* ═══════════════════════════════════════════
    MOTO BUDS BRAND WORDMARK
    ═══════════════════════════════════════════ */
 .moto-wordmark {
@@ -347,7 +400,7 @@ img {
 }
 
 .right-content {
-  padding: clamp(32px, 3.5vw, 52px) clamp(32px, 4.5vw, 68px) 36px;
+  padding: clamp(56px, 4.4vw, 66px) clamp(32px, 4.5vw, 68px) 36px;
   width: 100%;
   max-width: 1240px;
   min-height: 100%;
@@ -363,6 +416,9 @@ img {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 4px;
+  position: relative;
+  z-index: 50;
+  -webkit-app-region: drag;
 }
 
 .dash-status-pill {
@@ -376,6 +432,7 @@ img {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-1);
+  -webkit-app-region: no-drag;
 }
 
 .dash-status-dot {
@@ -408,6 +465,7 @@ img {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.07);
   transition: all var(--duration-fast) var(--ease-out);
+  -webkit-app-region: no-drag;
 }
 
 .dash-icon-btn:hover {
@@ -1020,6 +1078,11 @@ img {
 .widget-ghost-btn.active {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.14);
+}
+
+.widget-ghost-btn.close:hover {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.28);
 }
 
 /* Individual Battery Meters Row */

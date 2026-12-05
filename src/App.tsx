@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 import { MainDashboard } from './components/MainDashboard';
 import { WidgetView } from './components/WidgetView';
+import { WindowControls } from './components/WindowControls';
 import { SoundMenu } from './components/SoundMenu';
 import { MoreMenu } from './components/MoreMenu';
 import { FitTest } from './components/FitTest';
@@ -27,6 +28,11 @@ declare global {
       updateTrayMenu?: (data: any) => void;
       setWidgetMode?: (enabled: boolean, pinned?: boolean) => void;
       setAlwaysOnTop?: (enabled: boolean) => void;
+      windowMinimize?: () => void;
+      windowToggleMaximize?: () => void;
+      windowClose?: () => void;
+      windowIsMaximized?: () => Promise<boolean>;
+      onWindowMaximizedChange?: (callback: (isMaximized: boolean) => void) => () => void;
     };
   }
 }
@@ -223,6 +229,9 @@ function App() {
   if (!connected) {
     return (
       <div className="connect-screen">
+        <div className="window-drag-strip" />
+        <WindowControls />
+
         <div className="connect-brand">
           <div className="moto-wordmark" aria-label="moto buds">
             <span className="moto-wordmark-moto">moto</span>
@@ -296,6 +305,8 @@ function App() {
 
   return (
     <div className="app-layout">
+      <div className="window-drag-strip" />
+      <WindowControls />
       <div className="left-panel">
         <MainDashboard />
       </div>

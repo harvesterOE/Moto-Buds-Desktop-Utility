@@ -16,6 +16,7 @@ let tray: Tray | null = null;
 let minimizeToTray = false;
 let isQuitting = false;
 let savedNormalBounds: Electron.Rectangle | null = null;
+let wasMaximizedBeforeWidget = false;
 let trayData = { battery: { left: null, right: null, case: null, inCaseL: false, inCaseR: false }, ancMode: 0, inEarL: false, inEarR: false };
 let pythonDaemon: any = null;
 
@@ -25,12 +26,12 @@ app.commandLine.appendSwitch('enable-experimental-web-platform-features', 'true'
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 920,
+    width: 1280,
+    height: 820,
     minWidth: 900,
     minHeight: 700,
     useContentSize: true,
-    titleBarStyle: 'hiddenInset',
+    frame: false,
     backgroundColor: '#000000',
     show: false,
     webPreferences: {
@@ -51,6 +52,18 @@ function createWindow() {
        mainWindow?.webContents.setZoomLevel(-1);
     }
     mainWindow?.show();
+  });
+
+  mainWindow.on('maximize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('window-maximized-changed', true);
+    }
+  });
+
+  mainWindow.on('unmaximize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('window-maximized-changed', false);
+    }
   });
 
   mainWindow.on('close', (event) => {
@@ -77,9 +90,39 @@ app.whenReady().then(() => {
     minimizeToTray = enabled;
   });
 
+  ipcMain.on('window-minimize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.minimize();
+    }
+  });
+
+  ipcMain.on('window-toggle-maximize', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow.maximize();
+    }
+  });
+
+  ipcMain.on('window-close', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.close();
+    }
+  });
+
+  ipcMain.handle('window-is-maximized', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return false;
+    return mainWindow.isMaximized();
+  });
+
   ipcMain.on('set-widget-mode', (_event, enabled: boolean, pinned = true) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (enabled) {
+      wasMaximizedBeforeWidget = mainWindow.isMaximized();
+      if (wasMaximizedBeforeWidget) {
+        mainWindow.unmaximize();
+      }
       savedNormalBounds = mainWindow.getBounds();
       mainWindow.setMinimumSize(380, 190);
       mainWindow.setResizable(false);
@@ -99,6 +142,9 @@ app.whenReady().then(() => {
         mainWindow.setBounds(savedNormalBounds);
       } else {
         mainWindow.setContentSize(1280, 820);
+      }
+      if (wasMaximizedBeforeWidget) {
+        mainWindow.maximize();
       }
     }
   });

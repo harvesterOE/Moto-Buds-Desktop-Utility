@@ -27,4 +27,15 @@ contextBridge.exposeInMainWorld('api', {
   // Compact Widget Window Integration
   setWidgetMode: (enabled: boolean, pinned?: boolean) => ipcRenderer.send('set-widget-mode', enabled, pinned),
   setAlwaysOnTop: (enabled: boolean) => ipcRenderer.send('set-always-on-top', enabled),
+
+  // Frameless Window Controls
+  windowMinimize: () => ipcRenderer.send('window-minimize'),
+  windowToggleMaximize: () => ipcRenderer.send('window-toggle-maximize'),
+  windowClose: () => ipcRenderer.send('window-close'),
+  windowIsMaximized: () => ipcRenderer.invoke('window-is-maximized'),
+  onWindowMaximizedChange: (callback: (isMaximized: boolean) => void) => {
+    const listener = (_event: any, value: boolean) => callback(value);
+    ipcRenderer.on('window-maximized-changed', listener);
+    return () => ipcRenderer.removeListener('window-maximized-changed', listener);
+  },
 });
